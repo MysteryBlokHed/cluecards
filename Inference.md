@@ -54,7 +54,7 @@ We can also say that every player starts with $`K_n = H_n`$ (but $`K_n`$ grows t
 
 Let $`M_n \subseteq M`$ represent the cards a player knows for _certain_ to be in $`M`$.\
 The contents of this set change as more knowledge is gained.\
-Every player $`n`$ starts only by knowing only that $`M_n \cap H_n = \emptyset`$.
+Every player $`n`$ starts with $`M_n = \emptyset`$ (although they know that $`M \cap H_n = \emptyset`$).
 
 Let $`S_k \subsetneq D : k \in \mathbb{N}`$ represent three cards suggested by a player.\
 $`S_k = \{ s, w, l \} : s \in D_s, w \in D_w, l \in D_l`$.\
@@ -86,9 +86,11 @@ This goes until the suggestion makes its way back to the suggestor.
 
 This is a very important information-gathering opportunity. In terms of our sets:
 
-- If a player $`n`$ shows a card $`c \in S_k`$, then we know that $`c \in H_n \iff S_k \cap H_n \neq \emptyset `$,
-  or that at least one of the cards in the suggestion are in player $`n`$'s hand.
-- If a player does _not_ show a card, then $`S_k \cap H_n = \emptyset \implies`$ we can say $`s, w, l \in N^p_n`$.
+- If a player $`n`$ shows a card $`c \in S_k`$, then $`c \in H_n`$, and therefore $`S_k \cap H_n \neq \emptyset`$:
+  at least one of the cards in the suggestion is in player $`n`$'s hand.
+  If the card was shown to someone else, $`S_k \cap H_n \neq \emptyset`$ is _all_ that we learn.
+- If a player $`n`$ is asked and does _not_ show a card, then $`S_k \cap H_n = \emptyset`$, so we can say $`s, w, l \in N^p_n`$.
+  (Players after the one who showed a card are never asked, so we learn nothing about their hands.)
 
 ### Card shown
 
@@ -99,7 +101,7 @@ We can then compare the suggestion's contents to the cards we have ruled out for
 As stated [earlier](#symbols), we can safely subtract $`N^p_n`$ from $`S_k`$ and the result will still intersect $`H_n`$.
 This also tells us that $`c \in S_k \setminus N^p_n \because c \in H_n`$.
 
-So we can say $`|S_k \setminus N^p_n| = 1 \iff S_k \setminus N^p_n = \{c\}`$\.
+Since $`c \in S_k \setminus N^p_n`$, we can say $`|S_k \setminus N^p_n| = 1 \iff S_k \setminus N^p_n = \{c\}`$\.
 That is to say, we can discover the identity of $`c`$ when we have eliminated the possibility
 of all but one card in $`S_k`$ being in player $`n`$'s hand.
 
@@ -134,7 +136,7 @@ Since we know that $`M`$ only contains one card from each of $`D_s, D_w, D_l`$,
 and $`M = D \setminus H`$, we know that $`\forall d \in D_s, d \neq c \implies d \in H`$.
 In other words, every suspect in $`D_s`$ other than the murder card must be held by some player.
 
-This can also be written as $`D_s \setminus \{c\} \subseteq H \implies D_s \setminus \{c\} \subseteq K_n`$
+This can also be written as $`D_s \setminus \{c\} \subseteq H`$, so we can add $`D_s \setminus \{c\}`$ to $`K_p`$
 (we now know all suspects other than $`c`$ to be innocent).
 
 Now, imagine some card $`d \in D_s, d \neq c`$, and that, given a player $`m`$, $`\forall n \in \mathbb{N}, n \neq m \implies d \in N^p_n`$.
@@ -157,9 +159,13 @@ but it works for all three sets $`D_s, D_w, D_l`$.
 Recall: $`M = \{ s, w, l \} : s \in D_s, w \in D_w, l \in D_l`$ and $`H = D \setminus M`$.
 
 If we have marked all but one suspect as innocent (i.e. $`D_s \setminus K_p = \{s\}`$),
-then the suspect that we have not yet ruled out must be $`\in M`$,
-because it is guaranteed that one card of each type will be in $`M`$:\
-$`D_s \setminus K_p = \{s\} \iff s \in M`$.
+then the suspect that we have not yet ruled out must be $`\in M`$.
+This is because exactly one suspect is in $`M`$, and it cannot be in $`K_p \subseteq H = D \setminus M`$,
+so it must be in $`D_s \setminus K_p`$:\
+$`D_s \setminus K_p = \{s\} \implies s \in M`$.
+
+(The converse does not hold: knowing that $`s \in M`$ does not mean we have marked every other suspect as innocent,
+although [the previous technique](#knowing-a-murder-card) then lets us do so.)
 
 The same holds true for weapons and locations.
 
@@ -169,15 +175,15 @@ The number of cards in a player $`n`$'s hand (i.e. $`|H_n|`$) is public informat
 While we will not immediately know $`H_n`$, we _will_ immediately know $`|H_n|`$
 by paying attention as cards are dealt or counting the cards when a player holds their hand.
 
-We can say that:\
-$`|H^p_n| = |H_n| \iff H^p_n = H_n \iff N^p_n = D \setminus H_n`$\
+Since $`H^p_n \subseteq H_n`$, we can say that:\
+$`|H^p_n| = |H_n| \iff H^p_n = H_n`$, in which case we can deduce $`N^p_n = D \setminus H^p_n`$.\
 Or, in other words: if the number of cards we know to be in $`n`$'s hand equals the total number of cards in $`n`$'s hand,
 we can rule out every other card from being in $`n`$'s hand.
 This is primarily useful for the fact that it increases the size of our $`N^p_n`$ list,
 which is depended on by other inference techniques mentioned in this document.
 
-In a similar vein, we can say that:\
-$`|D| - |N^p_n| = |H_n| \iff H_n = D \setminus N^p_n`$\
+In a similar vein, since $`H_n \subseteq D \setminus N^p_n`$ and $`|D \setminus N^p_n| = |D| - |N^p_n|`$, we can say that:\
+$`|D| - |N^p_n| = |H_n| \iff H_n = D \setminus N^p_n`$, in which case we can deduce $`H^p_n = D \setminus N^p_n`$.\
 Or, in other words: if we have ruled out every card for $`n`$ except for the number of cards equal to $`n`$'s hand size,
 then $`n`$'s hand must be equal to the cards we have not yet ruled out.
 
@@ -265,7 +271,15 @@ or when the expression $`\forall U,V  \in C^p_n, U \neq V \implies U \cap V = \e
 Note that this will _not_ always be the case.
 
 When the above condition holds, we can say:\
-$`|H_n| - |H^p_n| = |C^p_n| \iff N^p_n = D \setminus H^p_n \setminus \bigcup C^p_n`$\
+$`|H_n| - |H^p_n| = |C^p_n| \implies N^p_n = D \setminus H^p_n \setminus \bigcup C^p_n`$
+
+_Proof._ Let $`U = H_n \setminus H^p_n`$ be the cards in $`n`$'s hand that we don't know yet, so $`|U| = |H_n| - |H^p_n|`$.
+For every $`V \in C^p_n`$ we have $`V \cap H_n \neq \emptyset`$ and $`V \cap H^p_n = \emptyset`$, so $`V \cap U \neq \emptyset`$.
+Since the sets in $`C^p_n`$ are pairwise disjoint, no single card of $`U`$ can be in two of them,
+so $`U`$ needs at least $`|C^p_n|`$ cards to hit them all.
+If $`|U| = |C^p_n|`$, then every card of $`U`$ must be used up hitting a different set,
+so $`U \subseteq \bigcup C^p_n`$. Any card outside of $`H^p_n`$ and $`\bigcup C^p_n`$ is therefore not in $`H_n`$. $`\blacksquare`$
+
 In other words: if the size of our set $`C^p_n`$ is equal to the number of unknown cards in player $`n`$'s hand,
 we can rule out _every single card outside of_ $`C^p_n`$ (and the cards we've already discovered) from being in player $`n`$'s hand.
 
@@ -296,7 +310,7 @@ Now, imagine that every player's hand size is known to be three cards (this is t
 We already know one card in $`H_n`$ ($`a`$), so we have $`H^p_n = \{a\}`$.
 
 Now, remember the final condition about $`C^p_n`$ when $`C^p_n`$ contains only disjoint sets:\
-$`|H_n| - |H^p_n| = |C^p_n| \iff N^p_n = D \setminus H^p_n \setminus \bigcup C^p_n`$
+$`|H_n| - |H^p_n| = |C^p_n| \implies N^p_n = D \setminus H^p_n \setminus \bigcup C^p_n`$
 
 In our case, $`|H_n| - |H^p_n| = 2 = |C^p_n|`$.
 We can therefore say that $`N^p_n = D \setminus H^p_n \setminus \{e, f\} \setminus \{h, i\} `$.
@@ -310,25 +324,38 @@ which means that the above deduction could rarely be applied.
 What we need to be able to do is, given some non-disjoint set $`C^p_n`$,
 determine the _smallest possible set of cards_ such that each element in $`C^p_n`$ shares at least one card with this set.
 
-What we need to do is find the minimal hitting set (MHS).
+A _hitting set_ of $`V`$ is a set $`T \subseteq \bigcup V`$ such that $`T \cap A \neq \emptyset`$ for every $`A \in V`$.
+What we need to do is find a _minimum_ hitting set (MHS), i.e. a hitting set with the smallest possible size.
 Although this problem is NP-hard, because of how small the $`C^p_n`$ set is,
 the time to compute it exactly is actually relatively small.
 
 _Some_ MHS of a set $`V`$ will be referred to as $`\mathrm{MHS}(V)`$.
-There may be multiple possible minimal hitting sets, but they will all have the same size.
+There may be multiple possible minimum hitting sets, but by definition they will all have the same size.
 
 The set of all cards that are in a potential MHS will be referred to as $`\bigcup \mathrm{MHS}(V)`$.
 An important distinction: $`|\mathrm{MHS}(V)|`$ is being used to refer to the size of _the minimal hitting set_,
 **not** the amount of possible minimal hitting sets.
 
-We know that $`\forall V \exists |\mathrm{MHS}(V)| \leq |V|`$.
-If a set $`V`$ is already disjoint $`\implies |\mathrm{MHS}(V)| = |V|`$.
+We know that $`|\mathrm{MHS}(V)| \leq |V|`$ for any $`V`$, since picking one card from each element of $`V`$ gives a hitting set.
+If the elements of $`V`$ are pairwise disjoint (and non-empty), then $`|\mathrm{MHS}(V)| = |V|`$,
+since no single card can hit two of them.
 
 This allows us to further generalize the condition from the last section. Recall:\
-$`|H_n| - |H^p_n| = |C^p_n| \iff N^p_n = D \setminus H^p_n \setminus \bigcup C^p_n$
+$`|H_n| - |H^p_n| = |C^p_n| \implies N^p_n = D \setminus H^p_n \setminus \bigcup C^p_n`$
 
-Since $`|\mathrm{MHS}(C^p_n)| \leq |C^p_n|`$ and $`\bigcup \mathrm{MHS}(C^p_n) \subseteq \bigcup C^p_n`$, we can rewrite the above condition as:\
-$`|H_n| - |H^p_n| = |\mathrm{MHS}(C^p_n)| \iff N^p_n = D \setminus H^p_n \setminus \bigcup \mathrm{MHS}(C^p_n)`$
+We can generalize this to:\
+$`|H_n| - |H^p_n| = |\mathrm{MHS}(C^p_n)| \implies N^p_n = D \setminus H^p_n \setminus \bigcup \mathrm{MHS}(C^p_n)`$
+
+_Proof._ As before, let $`U = H_n \setminus H^p_n`$, and recall that $`U`$ intersects every element of $`C^p_n`$.
+Then $`U \cap \bigcup C^p_n`$ is a hitting set of $`C^p_n`$, so
+$`|\mathrm{MHS}(C^p_n)| \leq |U \cap \bigcup C^p_n| \leq |U|`$.
+If $`|U| = |\mathrm{MHS}(C^p_n)|`$, both inequalities are equalities.
+So $`U \subseteq \bigcup C^p_n`$, and $`U`$ is a hitting set of minimum size, i.e. $`U`$ is itself one of the minimum hitting sets.
+Every card in $`U`$ is therefore in $`\bigcup \mathrm{MHS}(C^p_n)`$,
+and any card outside of $`H^p_n`$ and $`\bigcup \mathrm{MHS}(C^p_n)`$ is not in $`H_n`$. $`\blacksquare`$
+
+When the elements of $`C^p_n`$ are disjoint, $`|\mathrm{MHS}(C^p_n)| = |C^p_n|`$ and choosing any one card from each element gives an MHS,
+so every card of $`\bigcup C^p_n`$ is in some MHS and this reduces to the previous condition.
 
 This version of the condition is much more likely to be applicable in a game,
 and can rule out possibilities that may be harder to notice than the other inference methods.
@@ -345,7 +372,7 @@ For example, imagine that we have some different game which has:
 This means that $`C^p_n = \{ \{ b, c \}, \{ c, d \} \}`$.
 We can see that the set $`C^p_n`$ is not disjoint: the two contained sets share the card $`c`$.
 So despite the fact that $`|H_n| - |H^p_n| = 2 = |C^p_n|`$,
-we cannot eliminate all cards outside of $`|C^p_n|`$.
+we cannot eliminate all cards outside of $`\bigcup C^p_n`$.
 
 Now, let us consider $`\mathrm{MHS}(C^p_n)`$. Sometimes this can be more complex to find by hand,
 but here we can clearly see that the only card common to both sets is $`c`$,
@@ -354,7 +381,7 @@ so the only MHS is simply $`\{c\}`$.
 We now have a MHS, but we still have _two_ unknown cards, while $`|\mathrm{MHS}(C^p_n)|`$ is only _one_.
 But what if we discover by other means that player $`n`$ has some unrelated card $`f`$?
 
-We can now say that $`f \in H^p_n \implies H^p_n = \{a, f\}`$.
+We can now say that $`f \in H^p_n \implies H^p_n = \{e, f\}`$.
 This means that $`|H_n| - |H^p_n| = 1 = |\mathrm{MHS}(C^p_n)|`$,
 so we can now rule out all cards outside of $`\bigcup \mathrm{MHS}(C^p_n)`$, which in our case is $`\{c\}`$.
 Since we're ruling out every card in the deck except $`c`$,
@@ -374,7 +401,8 @@ We know by the definition of the sets $`C^p_m, C^p_n`$ that each player _must_ h
 (i.e. $`S \cap H_m \neq \emptyset, S \cap H_n \neq \emptyset`$).
 We also know that all hands are disjoint from each other (for these two hands in particular we can write $`H_m \cap H_n = \emptyset`$).
 
-If $`c \in H_m \iff d \in H_n`$. Conversely, if $`d \in H_m \iff c \in H_n`$.
+Since $`S`$ has only two cards, and each of the two (disjoint) hands contains at least one of them, each hand contains exactly one.
+So $`c \in H_m \iff d \in H_n`$, and $`d \in H_m \iff c \in H_n`$.
 Notably, no matter who holds which card, it is guaranteed that both cards _must_ be held by somebody.
 
 Even without knowing which of the cards belongs to who, we can make the following deductions:
@@ -388,7 +416,8 @@ but this is exceedingly unlikely to happen in a real game.
 ## Sole player missing multiple cards
 
 This is a similar idea to the [knowing a murder card](#knowing-a-murder-card) technique.
-However, it only applies to a category if that category's murder card **is _not_ known**.
+However, it is only useful for a category if that category's murder card **is _not_ known**
+(if it is known, the previous technique already places every card of $`X^p_n`$ in that category, other than the murder card, into $`n`$'s hand).
 
 For a player $`n`$, let us define the set $`X^p_n = \{c \in (D \setminus H^p_n) : c \in N^p_m \forall m \neq n \}`$.
 That is, $`X^p_n`$ will be the set of all cards that are confirmed _missing_
@@ -410,7 +439,7 @@ It does _not_ include Mustard, because $`\mathrm{Mustard} \in H^p_3`$.
 Now, let us consider the set as it intersects with $`D_s, D_w, D_l`$.
 In this case, the only non-empty intersection is $`X^p_3 \cap D_s = \{ \mathrm{Green}, \mathrm{Plum} \}`$.
 
-If a player $`n`$ has two or more cards in the intersection between $`X^p_n`$,
+If the intersection between $`X^p_n`$ and one of $`D_s, D_w, D_l`$ has two or more cards,
 there are special implications when they have certain amounts of unknown cards missing.
 
 To start, let's consider the case where the only intersection with two or more cards
@@ -445,9 +474,14 @@ This can be expressed as:
 
 Where $`D_x`$ is one of $`D_s, D_w, D_l`$.
 
+_Proof._ Every card in $`X^p_n \cap D_x`$ is held by no player other than $`n`$,
+so it is either in $`H_n`$ or in $`M`$. It is also not in $`H^p_n`$, so if it is in $`H_n`$ it is one of the unknown cards $`U = H_n \setminus H^p_n`$.
+Since $`M`$ contains exactly one card of $`D_x`$, at least $`|X^p_n \cap D_x| - 1`$ of these cards are in $`U`$.
+If $`|U| = |X^p_n \cap D_x| - 1`$, then every card of $`U`$ is one of them, so $`U \subseteq X^p_n \cap D_x`$. $`\blacksquare`$
+
 In this particular example, $`X^p_3 \cap D_s = \{ \mathrm{Green}, \mathrm{Plum} \} \implies |X^p_3 \cap D_s| = 2`$.
 We also have $`|H_3| - |H^p_3| = 1 = |X^p_3 \cap D_s| - 1`$.
-So we can deduce that $`N^p_3 = (D \setminus H^p_n) \setminus \{ \mathrm{Green}, \mathrm{Plum} \}`$.
+So we can deduce that $`N^p_3 = (D \setminus H^p_3) \setminus \{ \mathrm{Green}, \mathrm{Plum} \}`$.
 
 ### Across categories
 
@@ -484,6 +518,10 @@ The updated process is:
 2. Ignore any intersections whose size is _not_ two or greater.
 3. For each intersection that remains, subtract one from its size. Sum these numbers (let's call this sum $`k`$).
 4. If the player has $`k`$ cards that are not known (i.e. $`|H_n| - |H^p_n| = k`$), we can say $`N^p_n = (D \setminus H^p_n) \setminus \textrm{(the included intersections)}`$.
+
+This works for the same reason as before: each included intersection contributes at least its size minus one cards to $`U = H_n \setminus H^p_n`$,
+and the intersections are disjoint (they are in different categories), so at least $`k`$ cards of $`U`$ lie in the included intersections.
+If $`|U| = k`$, then all of $`U`$ lies in them.
 
 For the example above, $`X^p_3 \cap D_s = \{ \textrm{Green}, \textrm{Plum} \}, X^p_3 \cap D_w = \{ \textrm{Candlestick}, \textrm{Dagger} \}, X^p_3 \cap D_l = \emptyset`$.
 So, we only consider the intersections with $`D_s, D_w`$.
