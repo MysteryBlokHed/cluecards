@@ -26,8 +26,6 @@ struct GameSet {
 }
 
 /// One of potentially multiple responses to a [`Suggestion`].
-/// Note that this version (i.e. the Rust struct vs the TS interface)
-/// does not include the `source` key, as it is not used.
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct SuggestionResponse {
@@ -37,7 +35,14 @@ struct SuggestionResponse {
     card_type: i8,
     /// The index of the card shown, or `-1` if the card is unknown.
     card: Option<i8>,
+    /// If this response was amended with inferred info, how it was inferred
+    /// (a `RevealMethod` in the TypeScript code).
+    #[serde(default)]
+    source: Option<u8>,
 }
+
+/// `RevealMethod.InferSuggestion` in the TypeScript code.
+const REVEAL_INFER_SUGGESTION: u8 = 2;
 
 /// A suggestion from one player to the others.
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
@@ -1049,6 +1054,36 @@ fn hands_to_has(hands: &[PlayerHand]) -> Box<[BitmaskSet]> {
     hands.iter().map(|hand| hand.has).collect::<Box<_>>()
 }
 
+/// The likelihood of the observed suggestion responses given a complete deal of `hands`,
+/// up to a constant factor shared by every deal.
+///
+/// When we see _which_ card a player showed, and they held `k` of the suggested cards,
+/// they could have shown any of the `k`. Assuming they choose uniformly at random,
+/// the chance of showing the card we saw is `1 / k`, so the deal is weighted by that.
+/// Responses where the card was not seen (or was only inferred afterwards) have the same likelihood
+/// under every deal consistent with them, so they do not affect the weight.
+fn deal_weight(suggestions: &[Suggestion], hands: &[PlayerHand]) -> f64 {
+    let mut weight = 1.0;
+    for suggestion in suggestions {
+        let suggestion_cards = BitmaskSet::from_iter(pack_suggestions(suggestion.cards));
+        for response in &suggestion.responses {
+            if response.card_type < 0 || response.source == Some(REVEAL_INFER_SUGGESTION) {
+                continue;
+            }
+            let mut held = suggestion_cards;
+            held.set_intersection(&hands[response.player].has);
+            if !held.is_empty() {
+                // At most 3 cards are held, so this cast is exact
+                #[allow(clippy::cast_precision_loss)]
+                {
+                    weight /= held.len() as f64;
+                }
+            }
+        }
+    }
+    weight
+}
+
 /// This is the internal function used by [`probabilities`].
 /// [`probabilities`] is just a wrapper around this function, converting its return type into JavaScript types.
 #[allow(clippy::too_many_arguments)]
@@ -1063,7 +1098,7 @@ fn probabilities_recursive(
     pack_offset: usize,
     seen: &mut HashSet<Box<[BitmaskSet]>>,
     limit: f64,
-    occurrences: &mut BTreeMap<(u8, u8, u8), usize>,
+    occurrences: &mut BTreeMap<(u8, u8, u8), f64>,
     start: f64,
 ) -> Result<(), ()> {
     let player_count = hands.len();
@@ -1093,7 +1128,8 @@ fn probabilities_recursive(
             }
             seen.insert(has_only);
 
-            *occurrences.entry((suspect, weapon, room)).or_default() += 1;
+            *occurrences.entry((suspect, weapon, room)).or_default() +=
+                deal_weight(suggestions, hands);
             return Ok(());
         }
     }
@@ -1145,11 +1181,11 @@ fn probabilities_recursive(
                     occurrences,
                     start,
                 )?;
-                // Remove added known
-                knowns.pop();
             } else if let Err(e) = new_hands {
                 js_warn(&format!("Error during probabilities infer: {e}"));
             }
+            // Remove added known, whether or not it led to a contradiction
+            knowns.pop();
 
             // Timeout
             if js_now() - start >= limit {
@@ -1169,7 +1205,9 @@ fn probabilities_recursive(
 /// @param firstIsSelf Whether the first player is the user
 /// @param knowns Starting knowns
 /// @param limit Milliseconds before giving up
-/// @returns {Record<`${number}|${number}|${number}`, number>} A record of strings, representing a set of murder cards, to the amount of times those cards were found.
+/// @returns {Record<`${number}|${number}|${number}`, number>} A record of strings, representing a set of murder cards,
+/// to the total weight of the deals with those murder cards. Each deal is weighted by the likelihood
+/// of the cards that were seen being shown (see [`deal_weight`]), so the weights are not necessarily integers.
 /// Formatted as `suspect|weapon|room` (unpacked), eg. `2|3|3`
 #[wasm_bindgen]
 pub fn probabilities(

@@ -128,7 +128,7 @@
                             {#if showPercentages}
                                 Odds
                             {:else}
-                                Occurrencecs
+                                Weighted Occurrences
                             {/if}
                         </th>
                     </tr>
@@ -142,7 +142,7 @@
                                 {#if showPercentages}
                                     {((count / totalOccurences) * 100).toFixed(2)}%
                                 {:else}
-                                    {count}
+                                    {Number.isInteger(count) ? count : count.toFixed(2)}
                                 {/if}
                             </td>
                         </tr>
